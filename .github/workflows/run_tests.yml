@@ -44,6 +44,12 @@ jobs:
           path: ~/.composer/cache/files
           key: dependencies-laravel-${{ matrix.laravel }}-php-${{ matrix.php }}-composer-${{ hashFiles('composer.json') }}
 
+      - name: Allow end-of-life Laravel versions with known advisories
+        if: matrix.laravel == '10.*' || matrix.laravel == '11.*'
+        run: |
+          composer remove --dev roave/security-advisories --no-update
+          composer config policy.advisories.block false
+
       - name: Install dependencies
         run: |
           composer require "laravel/framework:${{ matrix.laravel }}" "orchestra/testbench:${{ matrix.testbench }}" --no-interaction --no-update
